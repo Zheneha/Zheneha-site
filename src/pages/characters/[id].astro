@@ -1,0 +1,66 @@
+---
+import Photo from '../../components/Photo.astro';
+import CopyLink from '../../components/CopyLink.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import R18Gate from '../../components/R18Gate.astro';
+import Base from '../../layouts/Base.astro';
+import { getEntry } from '../../lib/content';
+
+const entry = await getEntry(Astro.locals, 'characters', Astro.params.id!);
+if (!entry) return new Response(null, { status: 404 });
+// 未記入の欄は、欄ごと隠す
+const { name, icon, image = icon, gallery, description, r18 } = entry.data;
+const profile: { name: string; value: string }[] = entry.data.profile ?? [];
+const { hasText } = entry.data;
+---
+
+<Base
+  title={name}
+  description={r18 ? 'R18のキャラ設定です。' : (description ?? `${name}のキャラ設定`)}
+  image={r18 ? undefined : image}
+  locked={r18}
+>
+  {r18 && <R18Gate slot="gate" kind="ページ" back="/characters/" />}
+  <PageTitle tab="characters" heading={false} />
+  <div class="character">
+    <Photo class="character-image" image={image} alt={name} width={Math.min(image.width, 960)} loading="eager" />
+    <div>
+      <h1>{name}</h1>
+      {description && <p class="character-description">{description}</p>}
+      {profile.length > 0 && (
+        <dl class="character-profile">
+          {profile.map(({ name: label, value }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value || '—'}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  </div>
+  {hasText && <section class="character-text prose"><Fragment set:html={entry.html} /></section>}
+  {gallery.length > 0 && (
+    <details class="character-gallery">
+      <summary class="has-arrow-right"><h2>ギャラリー</h2></summary>
+      {gallery.length > 0 ? (
+        <ul>
+          {gallery.map(({ image: picture, caption }: any) => (
+            <li>
+              <figure>
+                <Photo image={picture} alt={caption ?? ''} width={Math.min(picture.width, 960)} />
+                {caption && <figcaption>{caption}</figcaption>}
+              </figure>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>ない</p>
+      )}
+    </details>
+  )}
+  <div class="page-actions">
+    <a class="nav-button has-arrow-left" href="/characters/">一覧へ戻る</a>
+    <CopyLink />
+  </div>
+</Base>

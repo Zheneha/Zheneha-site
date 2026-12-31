@@ -1,0 +1,1905 @@
+/* テーマの色を「色」として登録し、切り替えたときに :root でまとめてなめらかに変える */
+@property --bg-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --bg-bottom {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --card {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --chip {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --link {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+:root {
+  color-scheme: light dark;
+  /* 色は light-dark(ライト, ダーク) の順。どちらを使うかは下の data-theme（右上のボタン）で決まる */
+  /* 背景は上から下へのグラデーション。--bg は中間の色で、濃いボタンの文字などに使う */
+  --bg-top: light-dark(#d3d8f2, #191b34);
+  --bg-bottom: light-dark(#f3d4ea, #30152b);
+  --bg: light-dark(#e2d7ec, #251830);
+  /* 面と線は白（ライトの線とタグは黒）の透明度で決め、背景の色味を透かす */
+  --card: light-dark(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.07));
+  --chip: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.1));
+  --fg: light-dark(#17191a, #e9ebeb);
+  --muted: light-dark(#454b4d, #a9b1b4);
+  --line: light-dark(rgb(0 0 0 / 0.18), rgb(255 255 255 / 0.14));
+  --edge: light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.45));
+  --link: light-dark(#3543cf, #9aa8ff);
+  --accent: #5768ed;
+  /* 本文はビジネスライクなゴシック、見出しは太い書体（英字Inter Tight、日本語Noto Sans JP） */
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  --font-heading: "Inter Tight", "Noto Sans JP", "IBM Plex Sans JP", sans-serif;
+  /* Home・Aboutの小見出し、キャラのギャラリーの見出し、Blogで選択中の年だけは太い明朝 */
+  --font-serif: "Noto Serif JP", "Yu Mincho", serif;
+  /* 外部リンクに付ける斜め矢印の形 */
+  --arrow-diagonal: polygon(0 0, 92% 0, 100% 8%, 100% 100%, 79% 100%, 79% 45%, 75% 41%, 16% 100%, 0 100%, 0 83%, 58% 25%, 54% 21%, 0 21%);
+  transition: 0.6s ease;
+  transition-property: --bg-top, --bg-bottom, --bg, --card, --chip, --fg, --muted, --line, --edge, --link;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--bg);
+}
+
+/* 画面に固定し、ページの長さやスクロール位置によらず上下の色が見えるようにする */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--bg-top), var(--bg-bottom));
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+/* キーボードで選んだときの枠 */
+a:focus-visible,
+button.nav-button:focus-visible,
+.copy-link:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+.theme-toggle:focus-visible,
+.switch:focus-visible,
+.filter button:focus-visible,
+.pager button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+.page-title {
+  font-family: var(--font-heading);
+  /* 疑似ボールドは掛けず、読み込んだ700／900を使う */
+  font-synthesis: none;
+  letter-spacing: -0.02em;
+}
+
+h1,
+.page-title {
+  margin: 0 0 1.5rem;
+  font-size: 2.75rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+h2 {
+  margin: 2.75rem 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+/* タブの見出しは二重にする。前面が本文色、背面に同じ文字をずらして落とす（ライトは薄い黒、ダークは薄い白） */
+.page-name,
+.profile h1 {
+  position: relative;
+  z-index: 0;
+  text-transform: uppercase;
+}
+
+.page-name::before,
+.profile h1::before {
+  content: attr(data-text) / "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  color: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.28));
+  translate: 0.09em 0.09em;
+  pointer-events: none;
+}
+
+/* 見出しの横の日本語。細めの本文フォントで、テキストだけ。ハイフンは疑似要素なので、折り返す幅では消せる */
+.page-subtitle {
+  margin-left: 0.9rem;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.page-subtitle::before {
+  content: "-" / "";
+  margin-right: 0.5rem;
+}
+
+/* ページ名。下に線を引いて本文と分ける */
+.page-title {
+  margin-bottom: 1.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--edge);
+}
+
+/* 個別ページの題名。タブの見出しより小さくする */
+.post h1,
+.work h1,
+.character h1 {
+  font-size: 2rem;
+}
+
+.home-news h2,
+.about h2,
+.character-gallery h2 {
+  font-family: var(--font-serif);
+  letter-spacing: 0;
+}
+
+/* 共通の枠 */
+.site-header,
+main,
+.site-footer {
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding-inline: 2rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 2rem;
+  padding-block: 1.75rem;
+}
+
+.site-header a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+/* 下線は背景で描き、ホバーで中央から左右へ広げる。ホバーは文字色（ダークは白、ライトは黒）、今のページは青で広がったまま */
+.site-header nav a {
+  padding-block: 0.4rem;
+  font-family: var(--font-heading);
+  font-synthesis: none;
+  font-size: 1.125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(var(--bar, var(--fg)), var(--bar, var(--fg))) center bottom 0.2rem / 0 3px no-repeat;
+  transition: background-size 0.25s ease-out;
+}
+
+.site-header nav a:is(:hover, :focus-visible, [aria-current]) {
+  background-size: 100% 3px;
+}
+
+.site-header nav a[aria-current] {
+  --bar: var(--accent);
+  font-weight: 600;
+}
+
+/* ロゴは単色SVG。文字色（currentColor）に従うので明暗とも同じファイルで済む */
+.site-logo {
+  display: block;
+}
+
+.site-logo svg {
+  display: block;
+  width: auto;
+  height: 3rem;
+}
+
+/* テーマの切り替え。今のテーマのアイコンを出す */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: -0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--card);
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.4s;
+}
+
+[data-theme="dark"] .theme-toggle .sun,
+[data-theme="light"] .theme-toggle .moon {
+  opacity: 0;
+}
+
+/* 見出しと同じ行に置くオン・オフ */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.25rem;
+}
+
+.page-name {
+  margin: 0;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch-track {
+  display: block;
+  width: 2.5rem;
+  height: 1.4rem;
+  padding: 0.2rem;
+  border-radius: 0.7rem;
+  background: var(--edge);
+  transition: background 0.2s;
+}
+
+.switch-track::before {
+  content: "";
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: translate 0.2s;
+}
+
+.switch[aria-checked="true"] .switch-track {
+  background: var(--accent);
+}
+
+.switch[aria-checked="true"] .switch-track::before {
+  translate: 1.1rem 0;
+}
+
+/* ボタン類の変化。テーマの切り替え中は、:root の色の変化に遅れないよう止める */
+.nav-button,
+.copy-link,
+a.tag,
+.character-list a,
+.filter button,
+.pager button,
+.theme-toggle,
+.post-nav a,
+.toc a,
+.cards li {
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+[data-theme-changing] :is(.nav-button, .copy-link, a.tag, .character-list a, .filter button, .pager button, .link-list a, .theme-toggle, .post-nav a, .toc a, .cards li, .switch-track) {
+  transition: none;
+}
+
+main {
+  flex: 1;
+  padding-block: 0.5rem 4rem;
+}
+
+.site-footer {
+  padding-block: 1.25rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.site-footer p {
+  margin: 0;
+  text-align: center;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* Home */
+.profile {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  min-height: 26rem;
+  padding: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--card);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 0.25rem 1.5rem light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.3));
+}
+
+.profile .avatar {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.profile h1 {
+  margin: 0;
+}
+
+.profile p {
+  margin: 0.4rem 0 0;
+}
+
+/* カードのボタンだけは単色で少し太く。ホバーでナビの下線と同じ色になる */
+.profile .nav-button {
+  margin-top: 1.25rem;
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.profile .nav-button:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Homeのフッターで © の上に置く小さなキャラクター。ホバー中の回転は CharacterLinks.astro */
+.mini-characters {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.mini-characters a {
+  display: block;
+  border-radius: 0.5rem;
+}
+
+.mini-characters img {
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+}
+
+/* Characterの一覧。画像の下に名前を付けた大きなボタン */
+.character-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1.5rem;
+}
+
+.character-list a {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 2.5rem 1.5rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--card);
+  backdrop-filter: blur(12px) saturate(1.5);
+  color: var(--fg);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.character-list a:hover {
+  border-color: var(--color, var(--accent));
+  background: var(--color, var(--accent));
+  color: #ffffff;
+}
+
+.character-list img {
+  display: block;
+  width: min(12rem, 100%);
+  height: auto;
+}
+
+/* キャラクターの個別ページ */
+.character {
+  display: grid;
+  gap: 1.5rem 3rem;
+}
+
+.character-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 80vh;
+  justify-self: center;
+}
+
+/* 名前と基本プロフィールの間の紹介文。frontmatterの改行をそのまま出す */
+.character-description {
+  max-width: 40em;
+  margin: 0 0 1.5rem;
+  line-height: 1.75;
+  white-space: pre-line;
+}
+
+/* 上側とギャラリーの間の文章。Markdownの本文が入る */
+.character-text.prose {
+  margin-top: 2.5rem;
+}
+
+.character-text> :first-child {
+  margin-top: 0;
+}
+
+.character-text> :last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 56rem) {
+  .character {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* 基本プロフィールの枠。項目名の列は、いちばん長い項目名に幅が揃う */
+.character-profile {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  margin: 0;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.character-profile>div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: 1.25rem;
+  padding-block: 0.35rem;
+}
+
+.character-profile>div+div {
+  border-top: 1px solid var(--line);
+}
+
+.character-profile dt {
+  color: var(--muted);
+}
+
+.character-profile dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ギャラリー。見出しを押すと開閉し、開くと矢印が下を向く */
+.character-gallery {
+  margin-top: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+
+.character-gallery summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.character-gallery summary::-webkit-details-marker {
+  display: none;
+}
+
+.character-gallery summary::after {
+  transition: rotate 0.2s;
+}
+
+.character-gallery[open] summary::after {
+  rotate: 90deg;
+}
+
+.character-gallery h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.character-gallery ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0.5rem 1.5rem 1.5rem;
+  list-style: none;
+}
+
+.character-gallery figure {
+  margin: 0;
+}
+
+/* 画像は切り抜かず、4:3の枠の中に収める */
+.character-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+.character-gallery figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.character-gallery p {
+  margin: 0;
+  padding: 0 1.5rem 1.25rem;
+}
+
+/* About。広い画面では左に紹介文、右に使用ツールとリンク */
+.about-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+  margin-bottom: 2.25rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.about>section>h2:first-child,
+.about-side>h2:first-child {
+  margin-top: 0;
+}
+
+/* 紹介文。content/about.md の本文が入る */
+.about .prose {
+  margin-top: 0;
+}
+
+.about-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.about-pages .nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.about-pages .nav-button:hover {
+  border-color: var(--color, var(--accent));
+  background: var(--color, var(--accent));
+  color: #ffffff;
+}
+
+.about-pages img {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+
+.about-side {
+  margin-top: 2.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+
+.about-side section h2 {
+  margin: 1.75rem 0 0.5rem;
+}
+
+.about-side h2 {
+  font-size: 1.25rem;
+}
+
+@media (min-width: 56rem) {
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .about-side {
+    margin-top: 0;
+  }
+}
+
+/* 太い山形の矢印。疑似要素で出し、文字との余白もここで付ける。色は文字色に従う */
+.has-arrow-left::before,
+.has-arrow-right::after {
+  content: "";
+  display: inline-block;
+  width: 0.465em;
+  height: 0.8em;
+  background: currentColor;
+  vertical-align: -0.08em;
+}
+
+.has-arrow-left::before {
+  margin-right: 0.45em;
+  clip-path: polygon(100% 0, 86% 0, 0 50%, 86% 100%, 100% 100%, 100% 75%, 65% 55%, 65% 45%, 100% 25%);
+}
+
+.has-arrow-right::after {
+  margin-left: 0.45em;
+  clip-path: polygon(0 0, 14% 0, 100% 50%, 14% 100%, 0 100%, 0 75%, 35% 55%, 35% 45%, 0 25%);
+}
+
+/* ページ送りは矢印だけなので、文字との余白は付けない */
+.pager .has-arrow-left::before,
+.pager .has-arrow-right::after {
+  margin: 0;
+}
+
+/* サイト内の移動用。下線付きの通常リンクは、外部リンクと文中のリンクに使う */
+.nav-button {
+  display: inline-block;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  color: var(--fg);
+  font-size: 1rem;
+  /* 本文の1.8のままだと文字の下に余白が寄るので、ボタンでは詰める */
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.nav-button:hover {
+  background: var(--card);
+  border-color: var(--fg);
+}
+
+button.nav-button {
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ページの下のボタン。個別ページの「一覧へ戻る」とリンクのコピー、404の「Home」 */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+/* ブログの記事では、コピーを「一覧へ戻る」の上に置く */
+.post .page-actions {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* リンクのコピー。移動用のボタンと区別するため、枠線なしの塗りとアイコンだけの円にする */
+.copy-link {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--link);
+  cursor: pointer;
+}
+
+.copy-link:hover,
+.copy-link[data-state] {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.copy-link svg {
+  grid-area: 1 / 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
+/* 押したあと2秒だけ、成功はチェック、失敗は×に変える */
+.copy-link .icon-done,
+.copy-link .icon-failed,
+.copy-link[data-state] .icon-link {
+  visibility: hidden;
+}
+
+.copy-link[data-state="done"] .icon-done,
+.copy-link[data-state="failed"] .icon-failed {
+  visibility: visible;
+}
+
+/* 結果の読み上げ用。画面には出さない */
+.copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* R18の確認画面。個別ページと、一覧のトグルをオンにするときに出す。後ろのページを暗くしてぼかす。明暗どちらのテーマでも同じ色 */
+.r18-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  place-items: center;
+  padding: 1.5rem;
+  overflow-y: auto;
+  outline: none;
+  background: rgb(0 0 0 / 0.65);
+  backdrop-filter: blur(32px);
+  color: #ffffff;
+  text-align: center;
+}
+
+[data-r18-locked] {
+  overflow: hidden;
+}
+
+[data-r18-locked] .r18-gate {
+  display: grid;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 画面全体のフェード。data-r18-fade は、ボタンを押したときにだけ R18Gate.astro が付ける。
+   個別ページを開いた直後は付かないので、最初の表示から完全に隠れている */
+[data-r18-fade] .r18-gate {
+  transition: opacity 0.35s ease, display 0.35s allow-discrete;
+}
+
+@starting-style {
+  [data-r18-fade][data-r18-locked] .r18-gate {
+    opacity: 0;
+  }
+}
+
+/* 個別ページでは、暗い背景は動かさず、文字とボタンだけをフェードで出す */
+[data-r18-locked]:not([data-r18-fade]) .r18-gate>div {
+  animation: r18-text 0.5s ease both;
+}
+
+@keyframes r18-text {
+  from {
+    opacity: 0;
+  }
+}
+
+.r18-gate p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* 暗い背景で読めるよう、「はい」のピンクより明るくする */
+.r18-gate strong {
+  color: #ff7ab0;
+  font-weight: 700;
+}
+
+.r18-gate .r18-title {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+/* 左が「はい」、右が「いいえ」。幅は同じにする */
+.r18-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(7rem, 1fr));
+  gap: 0.75rem;
+  width: fit-content;
+  margin: 2rem auto 0;
+}
+
+.r18-gate .nav-button {
+  border-color: rgb(255 255 255 / 0.6);
+  color: #ffffff;
+}
+
+.r18-gate .r18-yes {
+  border-color: #cf2f7a;
+  background: #cf2f7a;
+}
+
+/* ホバーはどちらも白い背景にする */
+.r18-gate .nav-button:hover {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #17191a;
+}
+
+.r18-gate .nav-button:focus-visible {
+  outline-color: #ffffff;
+}
+
+.tag {
+  padding: 0.15rem 0.6rem;
+  line-height: 1.5;
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.tag:hover,
+.filter-tag button:hover {
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+a.tag:hover {
+  color: var(--fg);
+}
+
+.news {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news li {
+  display: grid;
+  grid-template-columns: 8.25rem minmax(0, 1fr);
+  gap: 0 1.75rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.news time {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.news a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.news a:hover {
+  text-decoration: underline;
+}
+
+/* SNSのリンク。色は content/about.md の color。ホバーで白い背景に色の文字へ入れ替わる */
+.link-list {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 22rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-list a {
+  position: relative;
+  display: block;
+  padding: 0.5rem 2.75rem 0.5rem 1.25rem;
+  border-radius: 100vmax;
+  /* 白い面を上から下ろす。文字色は、面が文字に重なるころに切り替える */
+  background: linear-gradient(#ffffff, #ffffff) top / 100% 0 no-repeat var(--color, #454b4d);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: background-size 0.12s ease-out, color 0.12s 0.06s;
+}
+
+.link-list a:hover {
+  background-size: 100% 100%;
+  color: var(--color, #454b4d);
+}
+
+/* 右端の斜め矢印。色は文字色に従うので、ホバーの入れ替わりにも付いてくる */
+.link-list a::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1.1rem;
+  width: 0.85em;
+  height: 0.85em;
+  background: currentColor;
+  clip-path: var(--arrow-diagonal);
+  translate: 0 -50%;
+}
+
+/* 横並びの一覧。区切りの / は見た目だけで、読み上げない */
+.inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inline-list li:not(:last-child)::after {
+  content: "/";
+  content: "/" / "";
+  margin-inline: 0.6em;
+  color: var(--muted);
+}
+
+/* 一覧の絞り込み（Blog・Works）。狭い画面では一覧の上、広い画面では左側に置く */
+.filter {
+  margin-bottom: 1.25rem;
+}
+
+.filter button {
+  border: 0;
+  font: inherit;
+  line-height: 1.5;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.filter-year {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-year button {
+  margin-bottom: -1px;
+  padding: 0.35rem 1rem;
+  border-bottom: 3px solid transparent;
+  background: none;
+}
+
+.filter-year button:hover {
+  border-bottom-color: var(--edge);
+}
+
+.filter-year button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  font-family: var(--font-serif);
+  font-weight: 900;
+}
+
+.filter-tag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-tag button {
+  padding: 0.15rem 0.85rem;
+  border-radius: 0.5rem;
+  background: var(--card);
+  font-size: 1rem;
+}
+
+.filter-tag button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.filter-status {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.filter-status:empty {
+  display: none;
+}
+
+.listing {
+  scroll-margin-top: 1.5rem;
+}
+
+/* ボタンは正方形。画面に入りきらないときは、正方形のまま縮む */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.pager button {
+  display: grid;
+  flex: 0 1 2.5rem;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* 矢印と数字の間は、数字どうしより広く空ける */
+.pager .has-arrow-left {
+  margin-right: 0.75rem;
+}
+
+.pager .has-arrow-right {
+  margin-left: 0.75rem;
+}
+
+.pager span {
+  flex: 0 1 1.5rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.pager button:hover {
+  border-color: var(--edge);
+}
+
+.pager button[aria-current] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.pager button:disabled {
+  opacity: 0.4;
+  border-color: var(--line);
+  cursor: default;
+}
+
+@media (min-width: 56rem) {
+  .listing {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .filter {
+    margin: 0;
+  }
+
+  .filter-year {
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 1.75rem;
+    border-bottom: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .filter-year button {
+    margin: 0 0 0 -1px;
+    padding: 0.3rem 1rem;
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+    text-align: left;
+  }
+
+  .filter-year button:hover {
+    border-left-color: var(--edge);
+  }
+
+  .filter-year button[aria-pressed="true"] {
+    border-left-color: var(--accent);
+  }
+}
+
+/* JavaScriptがないと動かない部品は隠す。display の指定に負けないよう、各部品の定義より後ろに置く */
+@media (scripting: none) {
+  .listing {
+    display: block;
+  }
+
+  .filter,
+  .theme-toggle,
+  .switch,
+  .copy-link {
+    display: none;
+  }
+}
+
+/* 一覧のカード（Blog・Works共通） */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  backdrop-filter: blur(12px) saturate(1.5);
+}
+
+.cards li:hover {
+  border-color: var(--edge);
+}
+
+/* Blogの画像。ない記事には assets/blog-default.svg（R18は blog-default-r18.svg）が出る */
+.cards .thumb {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2 / 1;
+}
+
+/* 大きさと位置は、lib/thumbnail.mjs が style 属性で付ける */
+.cards .thumb img {
+  position: absolute;
+  max-width: none;
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.cards h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cards h2 a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+/* リンクをカード全体に広げる */
+.cards h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cards .meta,
+.post .meta {
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cards .meta {
+  margin: auto 0 0;
+}
+
+.post .meta {
+  margin: 0 0 1.5rem;
+}
+
+.cards .meta time,
+.post .meta time {
+  margin-right: 0.4rem;
+}
+
+.cards .tag {
+  background: var(--chip);
+}
+
+.work h1 {
+  margin-bottom: 0.5rem;
+}
+
+/* ブログの記事ページ。題名は本文と同じ列に置く。狭い画面では1列にし、目次は題名の下に置く */
+.post h1 {
+  max-width: 48rem;
+  margin: 0 0 1rem;
+}
+
+.post-main {
+  max-width: 48rem;
+}
+
+.post .cover {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 70vh;
+  margin-bottom: 1.75rem;
+}
+
+.post-side .page-actions {
+  display: none;
+}
+
+.post-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--edge);
+}
+
+.post-nav>* {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--fg);
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.post-nav p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.post-nav a:hover {
+  border-color: var(--edge);
+}
+
+.post-nav>*>span {
+  display: block;
+  /* 題名が1行に収まらないときは … で省く */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-nav .label {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.post-nav .newer {
+  grid-column: 2;
+  text-align: right;
+}
+
+/* 目次。狭い画面では本文の前の枠、広い画面では本文の右に置いてスクロールに付いてくる */
+.toc {
+  margin-bottom: 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+
+.toc p {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.toc a {
+  display: block;
+  padding: 0.25rem 0;
+  color: var(--fg);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--link);
+}
+
+.toc .sub {
+  padding-left: 1rem;
+  color: var(--muted);
+}
+
+@media (min-width: 56rem) {
+  .post-layout {
+    display: grid;
+    grid-template: auto auto 1fr / 11rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+
+  .post h1 {
+    grid-area: 1 / 2;
+    margin-bottom: 1.5rem;
+  }
+
+  .post .toc {
+    grid-area: 2 / 2;
+  }
+
+  .post-main {
+    grid-area: 3 / 2;
+  }
+
+  .post-side {
+    grid-area: 1 / 1 / span 3;
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    margin: -0.25rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+  }
+
+  .post-side .meta time {
+    width: 100%;
+  }
+
+  .post-side .page-actions {
+    display: flex;
+    margin-top: 1.5rem;
+  }
+
+  /* 左の列に出ているので、下では省く */
+  .post-main .page-actions {
+    display: none;
+  }
+}
+
+.post .prose {
+  margin-top: 0;
+  font-size: 1.1875rem;
+}
+
+.post .prose> :first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 72rem) {
+  .post-layout {
+    grid-template-columns: 11rem minmax(0, 1fr) 12rem;
+  }
+
+  .post .toc {
+    grid-area: 1 / 3 / span 3;
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    overflow-y: auto;
+  }
+
+  .toc p {
+    padding-left: 1rem;
+  }
+
+  .toc a {
+    padding: 0.3rem 0.9rem;
+    border-left: 3px solid transparent;
+  }
+
+  .toc .sub {
+    padding-left: 1.75rem;
+  }
+
+  .toc a:hover {
+    border-left-color: var(--edge);
+    color: var(--fg);
+  }
+
+  .toc a[aria-current] {
+    border-left-color: var(--accent);
+    color: var(--fg);
+    font-weight: 600;
+  }
+}
+
+/* 本文（ブログ・作品・キャラクターで共通） */
+.prose {
+  max-width: 40em;
+  margin-top: 2rem;
+  line-height: 1.75;
+}
+
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: 1.5rem;
+  font-family: var(--font-heading);
+  font-synthesis: none;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.prose h2 {
+  margin: 2.75rem 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--edge);
+  font-size: 1.5rem;
+}
+
+.prose h3 {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.prose h4 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+/* 文中のリンク。ふだんは色と太さで見分け、下線はホバーしたときだけ引く */
+.prose a {
+  font-weight: 500;
+  text-decoration: underline transparent;
+  transition: text-decoration-color 0.2s;
+}
+
+.prose a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+
+/* 外部サイトへのリンクには、Aboutのリンクと同じ斜め矢印を付ける */
+.prose a[href^="http"]:not(:has(img))::after {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-inline: 0.3em;
+  background: currentColor;
+  clip-path: var(--arrow-diagonal);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 引用。左に線を引いて、本文より少し控えめな色にする */
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--edge);
+  color: var(--muted);
+}
+
+.prose blockquote> :first-child {
+  margin-top: 0;
+}
+
+.prose blockquote> :last-child {
+  margin-bottom: 0;
+}
+
+/* 表。幅に収まらないときは、表の中だけ横にスクロールする */
+.prose table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.prose :is(th, td) {
+  min-width: 6em;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+}
+
+.prose th {
+  background: var(--card);
+  font-weight: 600;
+}
+
+.prose th:not([align]) {
+  text-align: left;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 1rem;
+}
+
+.prose code {
+  font-family: Consolas, monospace;
+  font-size: 0.9em;
+}
+
+/* Works: カードの大きさは共通。画像は切り抜かず、4:3の枠の中に収める。透過画像のため白い下地を敷く */
+/* 13remはカードの最小幅。小さくすると列が増える */
+.works {
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+}
+
+.works li {
+  display: grid;
+  border-radius: 0;
+}
+
+.works .frame,
+.works .card-body {
+  grid-area: 1 / 1;
+}
+
+/* 画像の下半分に重ねる文字。どの画像の上でも読めるよう、明暗共通で灰色のグラデーションに白い文字 */
+.works .card-body {
+  align-self: end;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  min-height: 50%;
+  padding: 1.75rem 0.9rem 0.75rem;
+  background: linear-gradient(to top, rgb(74 74 80 / 0.95), rgb(74 74 80 / 0.82) 60%, rgb(74 74 80 / 0));
+}
+
+.works h2 {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.works h2 a {
+  color: #ffffff;
+}
+
+.works h2 a:focus-visible {
+  outline: none;
+}
+
+.works h2 a:focus-visible::after {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.works .meta {
+  margin: 0;
+  color: #dfe3e4;
+  font-size: 0.875rem;
+}
+
+.works .meta span+span::before {
+  content: "/";
+  content: "/" / "";
+  margin-right: 0.4rem;
+}
+
+/* ホバーできない端末（スマホなど）では、文字を常に出す */
+@media (hover: hover) {
+  .works .card-body {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .works li:hover .card-body,
+  .works li:focus-within .card-body {
+    opacity: 1;
+  }
+}
+
+.works .frame {
+  box-sizing: content-box;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 1rem;
+  color: var(--muted);
+}
+
+.works .frame img {
+  display: block;
+  width: min(100%, var(--ratio) * 75%);
+  height: auto;
+  aspect-ratio: var(--ratio);
+  background: #ffffff;
+}
+
+.work .cover {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 85vh;
+  margin-top: 1.5rem;
+  background: #ffffff;
+  margin-inline: auto;
+}
+
+/* 狭い画面ではナビを2段目に送り、テーマのボタンは右上に残す */
+@media (max-width: 48rem) {
+  .site-header nav {
+    order: 1;
+    width: 100%;
+    gap: clamp(0.5rem, 3vw, 1.25rem);
+  }
+
+  .site-header nav a {
+    font-size: clamp(0.75rem, 3.8vw, 1.125rem);
+  }
+}
+
+@media (max-width: 36rem) {
+
+  .page-subtitle {
+    display: block;
+    margin: 0.6rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .page-subtitle::before {
+    content: none;
+  }
+
+  .site-header,
+  main,
+  .site-footer {
+    padding-inline: 1.15rem;
+  }
+
+  .site-header {
+    padding-block: 1.1rem;
+  }
+
+  .profile {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    min-height: 0;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .profile h1 {
+    font-size: 2rem;
+  }
+
+  .profile p {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .profile .nav-button {
+    margin-top: 0.9rem;
+  }
+
+  .character-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .character-list a {
+    gap: 0.75rem;
+    padding: 1.25rem 0.75rem 1rem;
+    font-size: 1.25rem;
+  }
+
+  .character-description,
+  .r18-gate {
+    font-size: 1rem;
+  }
+
+  .character-profile {
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .character-gallery summary {
+    padding: 0.9rem 1.25rem;
+  }
+
+  .character-gallery ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.25rem 1.25rem 1.25rem;
+  }
+
+  .character-gallery p {
+    padding: 0 1.25rem 1rem;
+  }
+
+  .pager {
+    gap: 0.35rem;
+  }
+
+  .pager .has-arrow-left {
+    margin-right: 0.4rem;
+  }
+
+  .pager .has-arrow-right {
+    margin-left: 0.4rem;
+  }
+
+  .news li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post h1,
+  .work h1,
+  .character h1 {
+    font-size: 1.6rem;
+  }
+
+  /* 前後の記事は上下に分ける */
+  .post-nav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .post-nav .newer {
+    grid-column: 1;
+  }
+
+  .prose,
+  .post .prose {
+    font-size: 1rem;
+  }
+
+  .prose h2 {
+    font-size: 1.3125rem;
+  }
+
+  .prose h3 {
+    font-size: 1.125rem;
+  }
+
+  .prose h4 {
+    font-size: 1rem;
+  }
+
+  .post-nav>* {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,24 @@
+---
+import Filter from '../../components/Filter.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import R18Gate from '../../components/R18Gate.astro';
+import R18Toggle from '../../components/R18Toggle.astro';
+import Base from '../../layouts/Base.astro';
+import { blogCards } from '../../lib/cards';
+import { byFrequency, formatDate, getPosts } from '../../lib/content';
+
+const posts = await getPosts(Astro.locals);
+const tags = byFrequency(posts.flatMap(({ data }) => data.tags));
+const yearOf = (date: Date) => formatDate(date).slice(0, 4);
+const years = [...new Set(posts.map(({ data }) => yearOf(data.date)))];
+---
+
+<Base title="Blog">
+  <R18Gate slot="gate" />
+  <PageTitle tab="blog">
+    <R18Toggle label="R18の記事を表示" />
+  </PageTitle>
+  <Filter tags={tags} years={years} perPage={6}>
+    <ul class="cards" set:html={blogCards(posts)} />
+  </Filter>
+</Base>

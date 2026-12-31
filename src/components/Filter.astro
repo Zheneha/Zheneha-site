@@ -1,0 +1,164 @@
+---
+// 一覧（ul）を囲んで使う絞り込み。各 <li> には data-tags（JSON配列）と、年で分けるなら data-year を付ける
+interface Props {
+  tags: string[];
+  /** 省くと年の欄を出さない */
+  years?: string[];
+  /** 1ページに出す数。省くとページ分けしない */
+  perPage?: number;
+}
+
+const { tags, years, perPage } = Astro.props;
+const groups = [
+  ...(years ? [{ key: 'year', label: '年', values: years }] : []),
+  { key: 'tag', label: 'タグ', values: tags },
+];
+---
+
+<div class="listing" data-per-page={perPage}>
+  <div class="filter">
+    {groups.map(({ key, label, values }) => (
+      <div class={`filter-${key}`} role="group" aria-label={`${label}で絞り込み`}>
+        {['', ...values].map((value) => (
+          <button type="button" data-key={key} data-value={value} aria-pressed={String(value === '')}>
+            {value || 'すべて'}
+          </button>
+        ))}
+      </div>
+    ))}
+  </div>
+  <div class="listing-main">
+    <p class="filter-status" role="status"></p>
+    <slot />
+    {perPage && <nav class="pager" aria-label="ページ" hidden />}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.listing').forEach((listing) => {
+    const items = [...listing.querySelectorAll<HTMLElement>('.listing-main > ul > li')];
+    const buttons = [...listing.querySelectorAll<HTMLButtonElement>('.filter button')];
+    const status = listing.querySelector('.filter-status')!;
+    const pager = listing.querySelector<HTMLElement>('.pager');
+    const perPage = Number(listing.dataset.perPage) || Infinity;
+
+    // 選択中の条件はURL（?year=2026&tag=雑記&page=2）に残し、記事から戻っても保たれるようにする
+    const params = new URLSearchParams(location.search);
+    const selected: Record<string, string> = { year: '', tag: '' };
+    for (const { dataset } of buttons) {
+      if (dataset.value && params.get(dataset.key!) === dataset.value) selected[dataset.key!] = dataset.value;
+    }
+
+    let page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
+
+    const setParam = (key: string, value: string) => {
+      const url = new URL(location.href);
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+      history.replaceState(history.state, '', url);
+    };
+
+    const drawPager = (pages: number) => {
+      if (!pager) return;
+      pager.hidden = false;
+      const button = (text: string, to: number, label: string) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = text;
+        el.dataset.page = String(to);
+        el.setAttribute('aria-label', label);
+        el.disabled = to < 1 || to > pages;
+        return el;
+      };
+      // 6ページ以上あるときは、最初・最後・今のページの前後だけを出し、間は … にする
+      const numbers: HTMLElement[] = [];
+      let previous = 0;
+      const add = (n: number) => {
+        const el = button(String(n), n, `${n}ページ目`);
+        if (n === page) el.setAttribute('aria-current', 'page');
+        numbers.push(el);
+        previous = n;
+      };
+      for (let n = 1; n <= pages; n++) {
+        if (pages > 5 && n > 1 && n < pages && Math.abs(n - page) > 1) continue;
+        // 間が1ページだけなら、… にせずその番号を出す
+        if (n - previous === 2) add(n - 1);
+        else if (n - previous > 2) {
+          const gap = document.createElement('span');
+          gap.textContent = '…';
+          gap.setAttribute('aria-hidden', 'true');
+          numbers.push(gap);
+        }
+        add(n);
+      }
+      const arrow = (className: string, to: number, label: string) => {
+        const el = button('', to, label);
+        el.className = className;
+        return el;
+      };
+      pager.replaceChildren(
+        arrow('has-arrow-left', page - 1, '前のページ'),
+        ...numbers,
+        arrow('has-arrow-right', page + 1, '次のページ'),
+      );
+    };
+
+    const tagsOf = (item: HTMLElement): string[] => JSON.parse(item.dataset.tags ?? '[]');
+
+    const apply = () => {
+      // R18のものは、R18Toggle.astro がオンのときだけ対象にする
+      const showR18 = document.documentElement.hasAttribute('data-r18');
+      const allowed = items.filter((item) => showR18 || !item.hasAttribute('data-r18'));
+      // 対象に1つもない年やタグは、選択肢からも隠す
+      for (const button of buttons) {
+        const { key, value } = button.dataset;
+        if (!key || !value) continue;
+        button.hidden = !allowed.some((item) => (key === 'year' ? item.dataset.year === value : tagsOf(item).includes(value)));
+        if (button.hidden && selected[key] === value) {
+          selected[key] = '';
+          setParam(key, '');
+        }
+      }
+      const matched = allowed.filter((item) => {
+        const tags = tagsOf(item);
+        return (
+          (!selected.year || item.dataset.year === selected.year) &&
+          (!selected.tag || tags.includes(selected.tag))
+        );
+      });
+      const pages = Math.max(1, Math.ceil(matched.length / perPage));
+      page = Math.min(page, pages);
+      const shown = new Set(perPage === Infinity ? matched : matched.slice((page - 1) * perPage, page * perPage));
+      for (const item of items) item.hidden = !shown.has(item);
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(selected[button.dataset.key!] === button.dataset.value));
+      }
+      status.textContent = matched.length ? '' : 'まだない';
+      drawPager(pages);
+    };
+
+    listing.querySelector('.filter')?.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+      const { key, value } = button.dataset;
+      selected[key!] = value!;
+      page = 1;
+      setParam(key!, value!);
+      setParam('page', '');
+      apply();
+    });
+
+    pager?.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+      page = Number(button.dataset.page);
+      setParam('page', page > 1 ? String(page) : '');
+      apply();
+      pager.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
+      listing.scrollIntoView();
+    });
+
+    document.addEventListener('r18change', apply);
+    apply();
+  });
+</script>

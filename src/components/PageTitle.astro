@@ -1,0 +1,19 @@
+---
+// タブの見出し。名前と副題は data/site.ts の tabs にあり、一覧でも個別ページでも同じ見た目になる
+import { tabs } from '../data/site';
+
+interface Props {
+  tab: keyof typeof tabs;
+  /** 個別ページでは記事名などが h1 になるので、false にして p で出す */
+  heading?: boolean;
+}
+
+const { tab, heading = true } = Astro.props;
+const { label, subtitle } = tabs[tab];
+const Tag = heading ? 'h1' : 'p';
+---
+
+<div class="page-title page-head">
+  <Tag class="page-name" data-text={label}>{label}<span class="page-subtitle">{subtitle}</span></Tag>
+  <slot />
+</div>

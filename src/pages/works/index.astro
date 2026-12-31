@@ -1,0 +1,28 @@
+---
+import Filter from '../../components/Filter.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import R18Gate from '../../components/R18Gate.astro';
+import R18Toggle from '../../components/R18Toggle.astro';
+import Base from '../../layouts/Base.astro';
+import { workCards } from '../../lib/cards';
+import { byFrequency, getWorks } from '../../lib/content';
+
+const works = await getWorks(Astro.locals);
+// 種類（category）もタグと同じように選べるようにし、先頭に並べる
+const tags = [
+  ...new Set([
+    ...byFrequency(works.map(({ data }) => data.category)),
+    ...byFrequency(works.flatMap(({ data }) => data.tags)),
+  ]),
+];
+---
+
+<Base title="Works">
+  <R18Gate slot="gate" />
+  <PageTitle tab="works">
+    <R18Toggle label="R18の作品を表示" />
+  </PageTitle>
+  <Filter tags={tags}>
+    <ul class="cards works" set:html={workCards(works)} />
+  </Filter>
+</Base>

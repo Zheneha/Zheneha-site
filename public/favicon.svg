@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 128 128" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(2.064516,0,0,2.064516,-101.16129,-101.16129)">
+        <g>
+            <g transform="matrix(0.484375,0,0,0.484375,49,49)">
+                <path d="M102.4,0C116.529,0 128,11.471 128,25.6L128,102.4C128,116.529 116.529,128 102.4,128L25.6,128C11.471,128 0,116.529 0,102.4L0,25.6C0,11.471 11.471,0 25.6,0L102.4,0Z" style="fill:url(#_Linear1);"/>
+            </g>
+            <g transform="matrix(0.302734,0,0,0.302734,-75,-84.595883)">
+                <path d="M472,536C472,536 448,536 448,512C448,496 464,480 464,480L480,464C480,480 504,480 504,480L576,480L519.235,557.407C549.076,561.683 576,560 576,560C576,560 556,568 552,576C540.684,570.342 527.447,566.605 514.286,564.155L488,600C551.998,616.002 576,576 576,576L560,608L448,608L481.858,560.291C462.422,559.099 448,560 448,560C448,560 468,552 472,544C477.22,546.61 482.849,548.811 488.689,550.665L536,484C472,472 464,517 464,520C464,539.999 488,535.996 488,520L496,532L488,536L472,536Z" style="fill:white;"/>
+            </g>
+        </g>
+    </g>
+    <defs>
+        <linearGradient id="_Linear1" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,128,-128,0,0,-0)"><stop offset="0" style="stop-color:rgb(128,145,255);stop-opacity:1"/><stop offset="0.53" style="stop-color:rgb(157,143,249);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(255,138,228);stop-opacity:1"/></linearGradient>
+    </defs>
+</svg>

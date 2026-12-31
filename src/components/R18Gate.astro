@@ -1,0 +1,73 @@
+---
+// R18の確認画面。個別ページでは Base.astro の locked を付けると最初から出る。
+// 一覧では、R18Toggle.astro をオンにするときに出る。
+// 「はい」を押すとブラウザに保存し（r18-ok）、次からはどのタブ・ページでも出さない。一覧のトグル（r18）もオンになる
+interface Props {
+  /** 個別ページで「この◯◯には…」に入る言葉。省くと、一覧のトグル用の文になる */
+  kind?: string;
+  /** 「いいえ」の行き先。省くと、確認画面を閉じるだけになる（一覧用） */
+  back?: string;
+}
+
+const { kind, back } = Astro.props;
+---
+
+<div class="r18-gate" role="dialog" aria-modal="true" aria-labelledby="r18-title" aria-describedby="r18-text" tabindex="-1">
+  <div>
+    <p id="r18-title" class="r18-title">R18</p>
+    <p id="r18-text">{kind ? `この${kind}には成人向けの内容が含まれます。` : 'オンにすると成人向けの内容を表示します。'}<br /><strong>あなたは18歳以上ですか？</strong></p>
+    <noscript><p>表示するにはJavaScriptを有効にしてください。</p></noscript>
+    <div class="r18-actions">
+      <button class="nav-button r18-yes" type="button">はい</button>
+      {back ? (
+        <a class="nav-button" href={back}>いいえ</a>
+      ) : (
+        <button class="nav-button r18-no" type="button">いいえ</button>
+      )}
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const gate = document.querySelector<HTMLElement>('.r18-gate')!;
+  const page = document.querySelectorAll<HTMLElement>('.site-header, main, .site-footer');
+  let returnTo: HTMLElement | null = null;
+  // 確認が済むまで、後ろのページは操作も読み上げもできない（個別ページの最初の inert は Base.astro で付けている）
+  const lock = (on: boolean) => {
+    root.toggleAttribute('data-r18-locked', on);
+    page.forEach((element) => { element.inert = on; });
+    if (on) gate.focus();
+    else returnTo?.focus();
+  };
+  lock(root.hasAttribute('data-r18-locked'));
+  // 画面全体のフェードは、押して開け閉めするときだけ付ける。ページを開いた直後に付けると、
+  // フェードの途中で中身が見えてしまう
+  const fade = (on: boolean) => {
+    root.toggleAttribute('data-r18-fade', true);
+    lock(on);
+  };
+  gate.querySelector('.r18-yes')!.addEventListener('click', () => {
+    try {
+      localStorage.setItem('r18-ok', '1');
+      localStorage.setItem('r18', '1');
+    } catch {}
+    fade(false);
+    // 一覧のトグル（R18Toggle.astro）に知らせる
+    document.dispatchEvent(new Event('r18accept'));
+  });
+  // ほかのタブで「はい」を押したら、こちらの確認画面も閉じる
+  addEventListener('storage', ({ key, newValue }) => {
+    if (key === 'r18-ok' && newValue === '1' && root.hasAttribute('data-r18-locked')) fade(false);
+  });
+  // 一覧ではトグルから開く。「いいえ」とEscは、オフのまま閉じる
+  const no = gate.querySelector<HTMLButtonElement>('button.r18-no');
+  if (no) {
+    document.addEventListener('r18ask', () => {
+      returnTo = document.activeElement as HTMLElement | null;
+      fade(true);
+    });
+    no.addEventListener('click', () => fade(false));
+    gate.addEventListener('keydown', (event) => { if (event.key === 'Escape') fade(false); });
+  }
+</script>

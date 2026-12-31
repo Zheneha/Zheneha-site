@@ -1,0 +1,41 @@
+---
+// R18の表示切り替え。既定は非表示。オンにするときは R18Gate.astro で年齢を確認するので、同じページに置く。
+// 選択はブラウザに保存し（r18）、すべてのタブとページで共通にする
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<button class="switch" type="button" role="switch" aria-checked="false" aria-label={label}>
+  <span class="switch-track" aria-hidden="true"></span>
+  R18
+</button>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.switch')!;
+  const read = (key: string) => {
+    try { return localStorage.getItem(key) === '1'; } catch { return false; }
+  };
+  const set = (on: boolean) => {
+    toggle.setAttribute('aria-checked', String(on));
+    document.documentElement.toggleAttribute('data-r18', on);
+    // 一覧側（Filter.astro）に知らせる
+    document.dispatchEvent(new Event('r18change'));
+  };
+  const change = (on: boolean) => {
+    try { localStorage.setItem('r18', on ? '1' : '0'); } catch {}
+    set(on);
+  };
+  set(read('r18'));
+  toggle.addEventListener('click', () => {
+    const on = toggle.getAttribute('aria-checked') !== 'true';
+    if (on && !read('r18-ok')) document.dispatchEvent(new Event('r18ask'));
+    else change(on);
+  });
+  document.addEventListener('r18accept', () => set(true));
+  // ほかのタブで変えたときと、「戻る」で前の画面が復元されたときに合わせる
+  addEventListener('storage', ({ key }) => { if (key === 'r18' || key === null) set(read('r18')); });
+  addEventListener('pageshow', ({ persisted }) => { if (persisted) set(read('r18')); });
+</script>

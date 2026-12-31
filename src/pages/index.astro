@@ -1,0 +1,37 @@
+---
+import Photo from '../components/Photo.astro';
+import avatar from '../assets/avatar.jpg';
+import CharacterLinks from '../components/CharacterLinks.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { formatDate, getAbout, getNews } from '../lib/content';
+
+const news = await getNews();
+const { tagline, icon } = (await getAbout(Astro.locals)).data;
+---
+
+<Base>
+  <section class="profile">
+    <Photo class="avatar" image={icon ?? avatar} alt="" width={264} height={264} loading="eager" />
+    <div>
+      <h1 data-text={site.name}>{site.name}</h1>
+      <p>{tagline}</p>
+      <a class="nav-button has-arrow-right" href="/about/">もっと見る</a>
+    </div>
+  </section>
+
+  <section class="home-news">
+    <h2>お知らせ</h2>
+    {news.length === 0 && <p>ない</p>}
+    <ul class="news">
+      {news.map((entry) => (
+        <li>
+          <time datetime={formatDate(entry.data.date)}>{formatDate(entry.data.date)}</time>
+          <a href={`/blog/${entry.id}/`}>{entry.data.title}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <CharacterLinks slot="footer" />
+</Base>

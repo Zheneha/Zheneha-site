@@ -1,0 +1,38 @@
+---
+import Photo from '../../components/Photo.astro';
+import CopyLink from '../../components/CopyLink.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import R18Gate from '../../components/R18Gate.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getEntry } from '../../lib/content';
+
+const entry = await getEntry(Astro.locals, 'works', Astro.params.id!);
+if (!entry) return new Response(null, { status: 404 });
+const { cover, title, description, date, category, tags, r18 } = entry.data;
+---
+
+<Base
+  title={title}
+  description={r18 ? 'R18の作品です。' : (description ?? entry.data.excerpt)}
+  image={r18 ? undefined : cover}
+  type="article"
+  locked={r18}
+>
+  {r18 && <R18Gate slot="gate" kind="作品" back="/works/" />}
+  <article class="work">
+    <PageTitle tab="works" heading={false} />
+    <h1>{title}</h1>
+    <p class="meta">
+      <span>{category}</span>
+      {r18 && <span>R18</span>}
+      <time datetime={formatDate(date)}>{formatDate(date)}</time>
+      {tags.map((tag: string) => <span>{tag}</span>)}
+    </p>
+    {cover && <Photo class="cover" image={cover} alt={title} width={Math.min(cover.width, 1600)} loading="eager" />}
+    <div class="prose"><Fragment set:html={entry.html} /></div>
+  </article>
+  <div class="page-actions">
+    <a class="nav-button has-arrow-left" href="/works/">一覧へ戻る</a>
+    <CopyLink />
+  </div>
+</Base>

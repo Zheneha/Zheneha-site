@@ -1,0 +1,15 @@
+---
+// 画像。幅800px以下で出すときは、取り込み時に作った縮小版を使う
+interface Props {
+  image: { src: string; width: number; height: number; small?: string };
+  alt: string;
+  width?: number;
+  height?: number;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+  style?: string;
+}
+const { image, width = image.width, height = Math.round((width * image.height) / image.width), loading = 'lazy', ...rest } = Astro.props;
+---
+
+<img src={width <= 800 && image.small ? image.small : image.src} width={width} height={height} loading={loading} decoding="async" {...rest} />

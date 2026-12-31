@@ -1,0 +1,34 @@
+---
+// ページのURLをコピーするボタン。URLは astro.config.mjs の site を元にした公開用のもの
+// アイコンは Google の Material Symbols Rounded（link / check / close、Apache License 2.0）
+const url = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<button class="copy-link" type="button" data-url={url} aria-label="リンクをコピー" title="リンクをコピー">
+  <svg class="icon-link" viewBox="0 -960 960 960" aria-hidden="true"><path d="M280-280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h120q17 0 28.5 11.5T440-640q0 17-11.5 28.5T400-600H280q-50 0-85 35t-35 85q0 50 35 85t85 35h120q17 0 28.5 11.5T440-320q0 17-11.5 28.5T400-280H280Zm80-160q-17 0-28.5-11.5T320-480q0-17 11.5-28.5T360-520h240q17 0 28.5 11.5T640-480q0 17-11.5 28.5T600-440H360Zm200 160q-17 0-28.5-11.5T520-320q0-17 11.5-28.5T560-360h120q50 0 85-35t35-85q0-50-35-85t-85-35H560q-17 0-28.5-11.5T520-640q0-17 11.5-28.5T560-680h120q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H560Z" /></svg>
+  <svg class="icon-done" viewBox="0 -960 960 960" aria-hidden="true"><path d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z" /></svg>
+  <svg class="icon-failed" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" /></svg>
+</button>
+<span class="copy-status" role="status"></span>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-link').forEach((button) => {
+    const status = button.nextElementSibling!;
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.url!);
+        button.dataset.state = 'done';
+        status.textContent = 'コピーしました';
+      } catch {
+        button.dataset.state = 'failed';
+        status.textContent = 'コピーできません';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        delete button.dataset.state;
+        status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>

@@ -1,0 +1,79 @@
+---
+// キャラクターの個別ページへのリンク。Homeのフッターでは小さな画像だけ、Characterでは名前付きの大きなボタンで出す
+import Photo from './Photo.astro';
+import { getCharacters } from '../lib/content';
+
+interface Props {
+  large?: boolean;
+}
+
+const { large = false } = Astro.props;
+const characters = await getCharacters(Astro.locals);
+const size = large ? 384 : 144;
+---
+
+{
+  characters.length > 0 && (
+    <nav class={large ? 'character-list' : 'mini-characters'} aria-label="キャラクター">
+      {characters.map(({ id, data }) => (
+        <a
+          href={`/characters/${id}/`}
+          title={large ? undefined : data.name}
+          style={large && data.color ? `--color: ${data.color}` : undefined}
+          data-spin
+        >
+          <Photo image={data.icon} alt={large ? '' : data.name} width={size} height={size} />
+          {large && <span>{data.name}</span>}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+<script>
+  // 画像の回転。乗せ続けるほど速くなり、離すと一定の割合で減速して元の向きで止まる
+  const START = 1.5; // 乗せた直後の速さ（1秒あたりの回転数）
+  const ACCELERATION = 2; // 1秒ごとに増える速さ
+  const MAX = 10; // 最高速度
+  const STOP = 0.8; // 離してから止まるまでの目安（秒）
+
+  document.querySelectorAll<HTMLElement>('[data-spin]').forEach((link) => {
+    const img = link.querySelector('img')!;
+    let turns = 0;
+    let speed = 0;
+    let brake = 0; // 0 なら加速中。離したあとは1秒ごとに減る速さ
+    let last = 0;
+    let frame = 0;
+
+    const tick = (now: number) => {
+      const seconds = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      if (brake && speed <= brake * seconds) {
+        img.style.rotate = '';
+        turns = speed = brake = frame = 0;
+        return;
+      }
+      const next = brake ? speed - brake * seconds : Math.min(MAX, speed + ACCELERATION * seconds);
+      turns += ((speed + next) / 2) * seconds;
+      speed = next;
+      img.style.rotate = `${(turns % 1) * 360}deg`;
+      frame = requestAnimationFrame(tick);
+    };
+
+    link.addEventListener('pointerenter', ({ pointerType }) => {
+      if (pointerType === 'touch') return;
+      brake = 0;
+      speed = Math.max(speed, START);
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    });
+    link.addEventListener('pointerleave', () => {
+      if (!frame || brake) return;
+      // STOP秒で進む距離にいちばん近い「元の向き」を選び、そこでちょうど止まる減速の強さにする
+      const rest = 1 - (turns % 1);
+      const distance = rest + Math.max(0, Math.round((speed * STOP) / 2 - rest));
+      brake = speed ** 2 / (2 * distance);
+    });
+  });
+</script>

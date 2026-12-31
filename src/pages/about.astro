@@ -1,0 +1,63 @@
+---
+import Photo from '../components/Photo.astro';
+import hero from '../assets/about-wide.webp';
+import PageTitle from '../components/PageTitle.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { getAbout, getCharacters } from '../lib/content';
+
+const about = await getAbout(Astro.locals);
+const { tools } = about.data;
+const header = about.data.header ?? hero;
+const links = about.data.links.filter((link: any) => link.url);
+const characters = await getCharacters(Astro.locals);
+---
+
+<Base title="About">
+  <PageTitle tab="about" />
+  <Photo class="about-image" image={header} alt="" width={Math.min(header.width, 1920)} loading="eager" />
+
+  <div class="about">
+    <section>
+      <h2>{site.name}について</h2>
+      <div class="prose"><Fragment set:html={about.html} /></div>
+      {
+        characters.length > 0 && (
+          <section>
+            <h2>キャラ設定</h2>
+            <p class="about-pages">
+              {characters.map(({ id, data }) => (
+                <a class="nav-button" style={data.color && `--color: ${data.color}`} href={`/characters/${id}/`}>
+                  <Photo image={data.icon} alt="" width={64} height={64} />
+                  {data.name}
+                </a>
+              ))}
+            </p>
+          </section>
+        )
+      }
+    </section>
+
+    <div class="about-side">
+      <h2>使用ツール</h2>
+      <ul class="inline-list">
+        {tools.map((tool: string) => <li>{tool}</li>)}
+      </ul>
+
+      {
+        links.length > 0 && (
+          <section>
+            <h2>リンク</h2>
+            <ul class="link-list">
+              {links.map((link: any) => (
+                <li>
+                  <a style={link.color && `--color: ${link.color}`} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+  </div>
+</Base>

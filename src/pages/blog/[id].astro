@@ -1,0 +1,98 @@
+---
+import Photo from '../../components/Photo.astro';
+import CopyLink from '../../components/CopyLink.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import R18Gate from '../../components/R18Gate.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getEntry, getNeighbors, getThumbnail } from '../../lib/content';
+
+const entry = await getEntry(Astro.locals, 'blog', Astro.params.id!);
+if (!entry) return new Response(null, { status: 404 });
+const { newer, older } = await getNeighbors(entry);
+const { title, date, tags, cover, r18 } = entry.data;
+const toc: { depth: number; slug: string; text: string }[] = entry.data.toc;
+---
+
+<Base
+  title={title}
+  description={r18 ? 'R18の記事です。' : entry.data.excerpt}
+  image={r18 ? undefined : getThumbnail(entry)}
+  type="article"
+  locked={r18}
+>
+  {r18 && <R18Gate slot="gate" kind="記事" back="/blog/" />}
+  <article class="post">
+    <PageTitle tab="blog" heading={false} />
+    <div class="post-layout">
+      <h1>{title}</h1>
+      <div class="post-side">
+        <p class="meta">
+          <time datetime={formatDate(date)}>{formatDate(date)}</time>
+          {r18 && <span class="tag">R18</span>}
+          {tags.map((tag: string) => <a class="tag" href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}
+        </p>
+        <div class="page-actions">
+          <CopyLink />
+          <a class="nav-button has-arrow-left" href="/blog/">一覧へ戻る</a>
+        </div>
+      </div>
+      {toc.length > 0 && (
+        <nav class="toc" aria-label="目次">
+          <p>目次</p>
+          {toc.map(({ depth, slug, text }) => <a class={depth === 3 ? 'sub' : undefined} href={`#${slug}`}>{text}</a>)}
+        </nav>
+      )}
+      <div class="post-main">
+        {cover && <Photo class="cover" image={cover} alt="" width={Math.min(cover.width, 1536)} loading="eager" />}
+        <div class="prose"><Fragment set:html={entry.html} /></div>
+        <nav class="post-nav" aria-label="前後の記事">
+          {older ? (
+            <a href={`/blog/${older.id}/`}>
+              <span class="label has-arrow-left">前の記事</span>
+              <span>{older.title}</span>
+            </a>
+          ) : (
+            <p><span class="label has-arrow-left">前の記事</span>ない</p>
+          )}
+          {newer ? (
+            <a class="newer" href={`/blog/${newer.id}/`}>
+              <span class="label has-arrow-right">次の記事</span>
+              <span>{newer.title}</span>
+            </a>
+          ) : (
+            <p class="newer"><span class="label has-arrow-right">次の記事</span>ない</p>
+          )}
+        </nav>
+        <div class="page-actions">
+          <CopyLink />
+          <a class="nav-button has-arrow-left" href="/blog/">一覧へ戻る</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  // 読んでいる位置の見出しを目次で示す
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const sections = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+  // 目次を押した直後は、ページの終わりで見出しが上まで来なくても、押した項目を示す
+  let clicked = -1;
+  const update = () => {
+    const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const passed = sections.filter((section) => section && section.getBoundingClientRect().top <= 120).length;
+    const current = clicked >= 0 ? clicked : atEnd ? links.length - 1 : passed - 1;
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  if (links.length) {
+    links.forEach((link, i) => link.addEventListener('click', () => { clicked = i; update(); }));
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+      addEventListener(type, () => { clicked = -1; }, { passive: true });
+    }
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>

@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@astrojs/cloudflare": "15.0.1",
+    "astro": "^7.5.2",
+    "marked": "18.4.5"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "name": "zheneha-site",
+  "private": true,
+  "scripts": {
+    "build": "astro build",
+    "deploy": "astro build && cf deploy --secrets-file .secrets",
+    "dev": "astro dev",
+    "preview": "astro preview"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "devDependencies": {
+    "cf": "1.4.0"
+  }
+}
