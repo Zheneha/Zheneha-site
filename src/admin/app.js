@@ -301,13 +301,48 @@ async function upload(file) {
   images = { [key]: await post('image-info', { key, info }), ...images };
   return `./images/${key.split('/')[1]}`;
 }
+const imageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/avif'];
+const takeFiles = (files, done) => run(async () => {
+  const usable = files.filter(({ type }) => imageTypes.includes(type));
+  for (const file of usable) done(await upload(file));
+  if (usable.length < files.length) throw new Error(`${files.length - usable.length}件は取り込めませんでした。使える画像は jpg・png・webp・gif・svg・avif です。`);
+}, '画像を取り込んでいます…');
 function pickFiles(done, multiple = false) {
-  const input = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif,image/svg+xml,image/avif', multiple });
-  input.onchange = () => run(async () => {
-    for (const file of input.files) done(await upload(file));
-  }, '画像を取り込んでいます…');
+  const input = el('input', { type: 'file', accept: imageTypes.join(), multiple });
+  input.onchange = () => takeFiles([...input.files], done);
   input.click();
 }
+const hasFiles = ({ dataTransfer }) => dataTransfer?.types.includes('Files');
+// node の上に画像ファイルを落とすと取り込む。before は、取り込む前に一度だけ呼ぶ
+function dropFiles(node, done, before = () => {}) {
+  const mark = (on) => node.classList.toggle('dropping', on);
+  node.addEventListener('dragover', (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = 'copy';
+    mark(true);
+  });
+  node.addEventListener('dragleave', ({ relatedTarget }) => node.contains(relatedTarget) || mark(false));
+  node.addEventListener('drop', (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    mark(false);
+    before(event);
+    takeFiles([...event.dataTransfer.files], done);
+  });
+}
+// 欄の外に落としたとき、ブラウザが画像を開いて編集画面から離れないようにする
+for (const type of ['dragover', 'drop']) {
+  addEventListener(type, (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'none';
+  });
+}
+// 画面の中の画像をつかんでも、ファイルとして取り込まない
+addEventListener('dragstart', (event) => event.target instanceof HTMLImageElement && event.preventDefault());
 // サイトの仕組み側に入っている標準の画像
 const standards = { default: standardBackground, 'default-r18': r18Background, avatar, header };
 const urlOf = (path) => standards[path] ?? images[imageKey(current?.kind ?? section, path)]?.src;
@@ -359,7 +394,7 @@ function imageField(name, value = '', { reset, changed = () => {}, choices, fall
   const pick = () => pickFiles((path) => (added.push(['取り込み', path]), set(path)));
   const menu = moreMenu(`${name}: 画像の操作`, () => [
     ['画像を入れ替え', async () => (!value || (await confirmFor(box, '今の画像を、別の画像に入れ替えますか？', '画像を選ぶ'))) && pick()],
-    ...(reset && value ? [[reset, async () => (await confirmFor(box, `今の画像を外しますか？（${reset}）`, '外す')) && set(''), true]] : []),
+    ...(reset && value ? [[reset, async () => (await confirmFor(box, reset === '表紙を外す' ? '表紙を外しますか？' : `今の画像を外しますか？（${reset}）`, '外す')) && ((added.length = 0), set('')), true]] : []),
   ]);
   const shown = el('div', { className: 'picture' }, picture, ...menu);
   const empty = iconButton(`${name}: 画像を追加`, importIcon, pick);
@@ -375,6 +410,8 @@ function imageField(name, value = '', { reset, changed = () => {}, choices, fall
     if (!tiles) return;
     const listed = choices();
     const all = [...listed, ...added.filter(([, path]) => !listed.some(([, other]) => other === path))];
+    // 今の画像のほかに選べるものがなければ、並びごと隠す
+    tiles.hidden = !listed.length && all.every(([, path]) => path === value);
     // 本文を1文字打つたびに作り直さない
     if (drawn !== (drawn = JSON.stringify([all, value]))) {
       tiles.replaceChildren(...all.map(([label, path, shown = path]) => {
@@ -547,12 +584,12 @@ function galleryField(name, items = []) {
     box.append(tile);
   };
   items.forEach(add);
-  const more = iconButton('画像を追加', importIcon, () => pickFiles((image) => (add({ image }), setDirty(true)), true));
+  const take = (image) => (add({ image }), setDirty(true));
+  const more = iconButton('画像を追加（ドラッグアンドドロップもできる）', importIcon, () => pickFiles(take, true));
   more.classList.add('add-image');
-  return {
-    value: () => [...box.children].map((tile) => rows.get(tile)()),
-    node: el('fieldset', {}, el('span', { textContent: name }), el('div', { className: 'gallery-field' }, box, more)),
-  };
+  const node = el('fieldset', {}, el('span', { textContent: name }), el('div', { className: 'gallery-field' }, box, more));
+  dropFiles(node, take);
+  return { value: () => [...box.children].map((tile) => rows.get(tile)()), node };
 }
 const pair = (...entries) => (item) => {
   const fields = entries.map(([key, make]) => [key, make(item[key])]);
@@ -588,9 +625,25 @@ function bodyField(name, value, changed) {
     replace(start, to, text, Math.max(start, from + moved), start + text.length);
   };
   area.addEventListener('input', changed);
+  // 画像が文と同じ段落に入って横に並ばないよう、前後に足りない分だけ改行を補い、空の行で分ける
+  const insertImage = (path) => {
+    const { selectionStart: from, value } = area;
+    const [above, below] = [value.slice(0, from), value.slice(from)];
+    const lead = !above || above.endsWith('\n\n') ? '' : above.endsWith('\n') ? '\n' : '\n\n';
+    const trail = below.startsWith('\n\n') ? '' : !below || below.startsWith('\n') ? '\n' : '\n\n';
+    insert(`${lead}![](${path})${trail}`);
+  };
+  // 文の途中で切れないよう、落とした行の終わりに入れる。落とした位置が分からないブラウザでは、カーソルのある行
+  dropFiles(area, insertImage, ({ clientX, clientY }) => {
+    const point = document.caretPositionFromPoint?.(clientX, clientY);
+    const at = point?.offsetNode === area ? point.offset : area.selectionEnd;
+    const end = area.value.indexOf('\n', at);
+    const caret = end < 0 ? area.value.length : end;
+    area.setSelectionRange(caret, caret);
+  });
   const button = (textContent, onclick) => el('button', { type: 'button', textContent, onclick });
   const tools = el('div', { className: 'row' },
-    button('画像', () => pickFiles((path) => insert(`\n![](${path})\n`), true)),
+    button('画像', () => pickFiles(insertImage, true)),
     button('見出し', () => mark('## ')), button('太字', () => insert('**', '**')), button('リンク', () => insert('[', '](https://)')),
     button('リスト', () => mark('- ')), button('引用', () => mark('> ')));
   // 押しても入力欄から離れず、キーボードが閉じないようにする
@@ -738,11 +791,11 @@ function build(kind, data, body) {
     const now = () => (text ? text.value() : body);
     const automatic = () => firstImage(now()) ?? (r18.value() ? 'default-r18' : 'default');
     const choices = () => [
-      kind === 'blog' ? ['自動', '', automatic()] : ['なし', ''],
+      ...(kind === 'blog' ? [['自動', '', automatic()]] : []),
       ...bodyImages(now()).map((path, i) => [`本文 ${i + 1}`, path]),
       ...(kind === 'blog' ? [['標準', 'default'], ['R18用', 'default-r18']] : []),
     ];
-    const cover = add('cover', imageField('表紙', data.cover, { changed: () => thumbnail?.draw(), choices, ...(kind === 'blog' && { fallback: automatic }) }));
+    const cover = add('cover', imageField('表紙', data.cover, { changed: () => thumbnail?.draw(), choices, ...(kind === 'blog' ? { fallback: automatic } : { reset: '表紙を外す' }) }));
     r18.node.addEventListener('change', () => cover.draw());
     text = add('', bodyField('本文', body, () => {
       cover.draw();
