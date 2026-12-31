@@ -313,14 +313,39 @@ const standards = { default: standardBackground, 'default-r18': r18Background, a
 const urlOf = (path) => standards[path] ?? images[imageKey(current?.kind ?? section, path)]?.src;
 
 const iconButton = (label, path, onclick) => el('button', { type: 'button', className: 'icon', title: label, ariaLabel: label, innerHTML: `<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="${path}"/></svg>`, onclick });
-// Google Material Symbols (Rounded) の add_photo_alternate、undo、drag_indicator、close
+// Google Material Symbols (Rounded) の add_photo_alternate、drag_indicator、close、more_vert
 const importIcon = 'M480-480ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280q17 0 28.5 11.5T520-800q0 17-11.5 28.5T480-760H200v560h560v-280q0-17 11.5-28.5T800-520q17 0 28.5 11.5T840-480v280q0 33-23.5 56.5T760-120H200Zm40-160h480L570-480 450-320l-90-120-120 160Zm440-400h-40q-17 0-28.5-11.5T600-720q0-17 11.5-28.5T640-760h40v-40q0-17 11.5-28.5T720-840q17 0 28.5 11.5T760-800v40h40q17 0 28.5 11.5T840-720q0 17-11.5 28.5T800-680h-40v40q0 17-11.5 28.5T720-600q-17 0-28.5-11.5T680-640v-40Z';
 const gripIcon = 'M360-160q-33 0-56.5-23.5T280-240q0-33 23.5-56.5T360-320q33 0 56.5 23.5T440-240q0 33-23.5 56.5T360-160Zm240 0q-33 0-56.5-23.5T520-240q0-33 23.5-56.5T600-320q33 0 56.5 23.5T680-240q0 33-23.5 56.5T600-160ZM360-400q-33 0-56.5-23.5T280-480q0-33 23.5-56.5T360-560q33 0 56.5 23.5T440-480q0 33-23.5 56.5T360-400Zm240 0q-33 0-56.5-23.5T520-480q0-33 23.5-56.5T600-560q33 0 56.5 23.5T680-480q0 33-23.5 56.5T600-400ZM360-640q-33 0-56.5-23.5T280-720q0-33 23.5-56.5T360-800q33 0 56.5 23.5T440-720q0 33-23.5 56.5T360-640Zm240 0q-33 0-56.5-23.5T520-720q0-33 23.5-56.5T600-800q33 0 56.5 23.5T680-720q0 33-23.5 56.5T600-640Z';
 const closeIcon = 'M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z';
-const resetIcon = 'M320-200q-17 0-28.5-11.5T280-240q0-17 11.5-28.5T320-280h244q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l76 76q11 11 11 28t-11 28q-11 11-28 11t-28-11L188-572q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l144-144q11-11 28-11t28 11q11 11 11 28t-11 28l-76 76h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H320Z';
+const moreIcon = 'M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z';
 
-// 画像の欄。見本か右のボタンを押すと、画像を選んで差し替える。
-// fallback は、選んでいないときにサイトに出る画像。reset は、選んでいない状態に戻すボタンの名前（なければ戻せない）。
+// 三点リーダのメニュー。items は、開くたびに [表示名, 動作, 赤字にするか] の並びを返す
+function moreMenu(label, items) {
+  const menu = el('div', { className: 'more-menu', popover: 'auto' });
+  const open = iconButton(label, moreIcon);
+  open.classList.add('round');
+  open.popoverTargetElement = menu;
+  const close = () => menu.hidePopover();
+  menu.onbeforetoggle = ({ newState }) => {
+    if (newState !== 'open') return removeEventListener('scroll', close, true);
+    menu.replaceChildren(...items().map(([textContent, action, danger]) => el('button', { type: 'button', textContent, className: danger ? 'danger' : '', onclick: () => (close(), action()) })));
+    // ボタンの右端に揃え、画面の下に入らなければ上に出す
+    const { top, bottom, right } = open.getBoundingClientRect();
+    const width = 176;
+    menu.style.width = `${width}px`;
+    menu.style.left = `${Math.max(8, right - width)}px`;
+    const above = bottom + menu.childElementCount * 44 + 16 > innerHeight;
+    menu.style.top = above ? 'auto' : `${bottom + 4}px`;
+    menu.style.bottom = above ? `${innerHeight - top + 4}px` : 'auto';
+    addEventListener('scroll', close, true);
+  };
+  return [open, menu];
+}
+// 新規作成の小窓の中では、確認の小窓を重ねて出せないので省く
+const confirmFor = (node, text, yes) => (node.closest('#dialog') ? true : ask(text, yes));
+
+// 画像の欄。画像があるときは右上の三点リーダから入れ替え・削除、ないときは追加のボタンを出す。
+// fallback は、選んでいないときにサイトに出る画像。reset は、選んでいない状態に戻す操作の名前（なければ戻せない）。
 // choices（[表示名, 値, 見本] の並び）を渡すと、その中からも選べる
 function imageField(name, value = '', { reset, changed = () => {}, choices, fallback = () => {} } = {}) {
   const added = value ? [['今の画像', value]] : [];
@@ -332,15 +357,21 @@ function imageField(name, value = '', { reset, changed = () => {}, choices, fall
     setDirty(true);
   };
   const pick = () => pickFiles((path) => (added.push(['取り込み', path]), set(path)));
-  const sample = el('button', { type: 'button', className: 'sample', title: '画像を選ぶ', ariaLabel: `${name}: 画像を選ぶ`, onclick: pick }, picture);
-  const back = reset && iconButton(reset, resetIcon, () => set(''));
+  const menu = moreMenu(`${name}: 画像の操作`, () => [
+    ['画像を入れ替え', async () => (!value || (await confirmFor(box, '今の画像を、別の画像に入れ替えますか？', '画像を選ぶ'))) && pick()],
+    ...(reset && value ? [[reset, async () => (await confirmFor(box, `今の画像を外しますか？（${reset}）`, '外す')) && set(''), true]] : []),
+  ]);
+  const shown = el('div', { className: 'picture' }, picture, ...menu);
+  const empty = iconButton(`${name}: 画像を追加`, importIcon, pick);
+  empty.classList.add('add-image');
   const tiles = choices && el('div', { className: 'tiles', role: 'group', ariaLabel: `${name}の候補` });
+  const box = el('fieldset', {}, el('span', { textContent: name }), shown, empty, tiles);
   let drawn;
   const draw = () => {
     const url = urlOf(value || fallback());
-    picture.hidden = !url;
+    shown.hidden = !url;
+    empty.hidden = !!url;
     if (url && picture.getAttribute('src') !== url) picture.src = url;
-    if (back) back.hidden = !value;
     if (!tiles) return;
     const listed = choices();
     const all = [...listed, ...added.filter(([, path]) => !listed.some(([, other]) => other === path))];
@@ -353,11 +384,7 @@ function imageField(name, value = '', { reset, changed = () => {}, choices, fall
     }
   };
   draw();
-  return {
-    value: () => value || undefined,
-    node: el('fieldset', {}, el('span', { textContent: name }), el('div', { className: 'row' }, sample, iconButton('画像を選んで取り込む', importIcon, pick), back), tiles),
-    draw,
-  };
+  return { value: () => value || undefined, node: box, draw };
 }
 
 /* 入力欄 */
@@ -394,10 +421,11 @@ function sortable(row, grip) {
     return true;
   };
   grip.onkeydown = (event) => {
-    const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
     if (swap(step)) row.scrollIntoView({ block: 'nearest' });
+    grip.focus();
   };
   grip.onpointerdown = (event) => {
     if (event.button || !event.isPrimary) return;
@@ -405,12 +433,31 @@ function sortable(row, grip) {
     grip.focus({ preventScroll: true });
     grip.setPointerCapture(event.pointerId);
     const scroller = row.closest('main');
-    let y = event.clientY;
+    let { clientX: x, clientY: y } = event;
+    const grid = row.classList.contains('tile');
+    const held = row.getBoundingClientRect();
+    const [holdX, holdY] = [x - held.left, y - held.top];
     let start = y + scroller.scrollTop;
     let frameId;
     row.classList.add('dragging');
     const middle = (node) => node.offsetTop + node.offsetHeight / 2;
+    const placeInGrid = () => {
+      const over = [...row.parentElement.children].find((node) => {
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        return node !== row && x >= left && x <= right && y >= top && y <= bottom;
+      });
+      if (over) {
+        const step = row.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1;
+        for (let next; next !== over; ) {
+          next = step < 0 ? row.previousElementSibling : row.nextElementSibling;
+          swap(step);
+        }
+      }
+      const area = row.offsetParent.getBoundingClientRect();
+      row.style.translate = `${x - holdX - area.left - row.offsetLeft}px ${y - holdY - area.top - row.offsetTop}px`;
+    };
     const place = () => {
+      if (grid) return placeInGrid();
       let moved = y + scroller.scrollTop - start;
       for (let step; ; ) {
         const top = row.offsetTop + moved;
@@ -440,7 +487,7 @@ function sortable(row, grip) {
     };
     frameId = requestAnimationFrame(tick);
     grip.onpointermove = (next) => {
-      y = next.clientY;
+      ({ clientX: x, clientY: y } = next);
       place();
     };
     grip.onlostpointercapture = () => {
@@ -453,7 +500,7 @@ function sortable(row, grip) {
 }
 // 増やしたり並べ替えたりできる項目。make は1件分の入力欄を作る
 // pick を渡すと、「追加」で先に画像を選び、選んだ数だけ増やす
-function listField(name, items = [], make, pick) {
+function listField(name, items = [], make) {
   const box = el('div', { className: 'items' });
   const rows = new Map();
   const add = (item) => {
@@ -469,7 +516,42 @@ function listField(name, items = [], make, pick) {
   items.forEach(add);
   return {
     value: () => [...box.children].map((row) => rows.get(row).value()),
-    node: el('fieldset', {}, el('span', { textContent: name }), box, el('button', { type: 'button', textContent: '追加', onclick: () => (pick ? pick((item) => (add(item), setDirty(true))) : (add({}), setDirty(true))) })),
+    node: el('fieldset', {}, el('span', { textContent: name }), box, el('button', { type: 'button', textContent: '追加', onclick: () => (add({}), setDirty(true)) })),
+  };
+}
+// ギャラリー。画像を横に並べ、右上の三点リーダで入れ替え・削除、左上のつまみで並べ替える。最後の枠で追加する
+function galleryField(name, items = []) {
+  const box = el('div', { className: 'gallery-items' });
+  const rows = new Map();
+  const add = ({ image, caption }) => {
+    const picture = el('img', { alt: '', src: urlOf(image) ?? '' });
+    const text = el('input', { value: caption ?? '', placeholder: '説明文', ariaLabel: '説明文', oninput: () => setDirty(true) });
+    const grip = iconButton('ドラッグで並べ替え（キーボードは矢印）', gripIcon);
+    grip.classList.add('grip', 'round');
+    const menu = moreMenu('画像の操作', () => [
+      ['画像を入れ替え', async () => (await ask('今の画像を、別の画像に入れ替えますか？ 説明文は残ります。', '画像を選ぶ')) && pickFiles((path) => {
+        image = path;
+        picture.src = urlOf(path);
+        setDirty(true);
+      })],
+      ['削除', async () => {
+        if (!(await ask('この画像と説明文を、ギャラリーから削除しますか？', '削除する'))) return;
+        rows.delete(tile);
+        tile.remove();
+        setDirty(true);
+      }, true],
+    ]);
+    const tile = el('div', { className: 'tile' }, el('div', { className: 'picture' }, picture, grip, ...menu), text);
+    sortable(tile, grip);
+    rows.set(tile, () => ({ image, caption: text.value }));
+    box.append(tile);
+  };
+  items.forEach(add);
+  const more = iconButton('画像を追加', importIcon, () => pickFiles((image) => (add({ image }), setDirty(true)), true));
+  more.classList.add('add-image');
+  return {
+    value: () => [...box.children].map((tile) => rows.get(tile)()),
+    node: el('fieldset', {}, el('span', { textContent: name }), el('div', { className: 'gallery-field' }, box, more)),
   };
 }
 const pair = (...entries) => (item) => {
@@ -633,7 +715,7 @@ function build(kind, data, body) {
     add('description', textField('短い紹介文', data.description, { rows: 3 }));
     add('profile', listField('プロフィール', data.profile, pair(['name', (value) => cellField('項目名', value, { required: true })], ['value', (value) => cellField('内容', value)])));
     getBody = add('', bodyField('設定文', body, () => {})).value;
-    add('gallery', listField('ギャラリー', data.gallery, pair(['image', (value) => imageField('画像', value)], ['caption', (value) => cellField('説明文', value)]), (done) => pickFiles((image) => done({ image }), true)));
+    add('gallery', galleryField('ギャラリー', data.gallery));
     add('r18', checkField('R18（ページを開くときに年齢を確認する）', data.r18));
     icon = add('icon', imageField('アイコン', data.icon, { changed: () => image.draw() }));
     add('color', colorField('色', data.color));

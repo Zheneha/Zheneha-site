@@ -91,7 +91,7 @@ fieldset { gap: 0.45rem; margin: 0; padding: 0.6rem 0.65rem 0.65rem; border: 1px
 [data-screen="entry"] #actions { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
 #actions button { flex: 1; font-size: 0.9375rem; }
 textarea[name="body"] { min-height: 45vh; }
-/* 増やせる項目。左のつまみで並べ替え、右の×で外す。欄は1行に並べ、URL・画像・説明文だけ1行を使う */
+/* 増やせる項目。左のつまみで並べ替え、右の×で外す。欄は1行に並べ、URLだけ1行を使う */
 .items { position: relative; display: grid; gap: 0.4rem; }
 .items:empty { display: none; }
 .item { display: flex; align-items: center; gap: 0.15rem; }
@@ -103,16 +103,31 @@ textarea[name="body"] { min-height: 45vh; }
 .cells > input { flex: 2 1 0; width: 0; }
 .cells > input + input { flex-grow: 3; }
 .cells > .color-field { flex: none; width: 8.5rem; }
-.cells > [type="url"], .cells > fieldset, .cells > fieldset + input { flex: 1 0 100%; }
-.cells > fieldset { padding: 0; border: 0; }
-.cells > fieldset > span, .cells > div > span { display: none; }
-.item:has([type="url"], fieldset) + .item { margin-top: 0.4rem; }
+.cells > [type="url"] { flex: 1 0 100%; }
+.cells > div > span { display: none; }
+.item:has([type="url"]) + .item { margin-top: 0.4rem; }
 .color { display: flex; gap: 0.4rem; }
-/* 画像の欄。見本も押せる */
-.sample { min-width: 6rem; min-height: 4rem; max-width: calc(100% - 6rem); padding: 0; border-style: dashed; background: none; overflow: hidden; }
-.sample img { display: block; max-width: 100%; max-height: 7rem; margin: auto; }
+/* 画像の欄。操作は右上の三点リーダにまとめる */
+.picture { position: relative; justify-self: start; min-width: 6rem; min-height: 3rem; max-width: 100%; }
+.picture > img { display: block; max-width: 100%; max-height: 8rem; border-radius: 0.4rem; }
+.picture > .round { position: absolute; top: 0.3rem; right: 0.3rem; width: 2.25rem; min-height: 2.25rem; border: 0; border-radius: 50%; background: #000a; color: #fff; }
+.picture > .grip { right: auto; left: 0.3rem; cursor: grab; touch-action: none; }
+.more-menu { position: fixed; inset: auto; margin: 0; padding: 0.3rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--panel); color: var(--fg); box-shadow: 0 0.3rem 1rem #0008; }
+.more-menu button { display: block; width: 100%; min-height: 2.75rem; border-color: transparent; background: none; text-align: left; }
+.more-menu .danger { color: var(--error); }
+/* ギャラリーは、画像と追加の枠を同じ大きさで横に並べる */
+.gallery-field { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.75rem; }
+.gallery-items { display: contents; }
+.tile { display: grid; grid-template-rows: 9rem auto; gap: 0.35rem; min-width: 0; }
+.tile .picture { display: grid; justify-self: stretch; min-width: 0; min-height: 0; border-radius: 0.5rem; background: #8882; }
+.tile .picture > img { width: 100%; height: 9rem; max-height: none; object-fit: contain; }
+.tile.dragging { z-index: 1; opacity: 0.9; outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 0.5rem; background: var(--bg); }
+.tile.dragging .grip { cursor: grabbing; }
 .icon { width: 2.5rem; min-height: 2.5rem; padding: 0; }
+.add-image.icon { justify-self: start; width: 6rem; height: 6rem; border-style: dashed; background: none; color: var(--muted); }
+.gallery-field > .add-image.icon { justify-self: stretch; width: auto; height: 9rem; }
 .icon svg { display: block; width: 1.5rem; margin: auto; fill: currentColor; }
+.add-image svg { width: 2rem; }
 .tiles { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: thin; }
 .tiles button { flex: none; width: 4.75rem; min-height: 0; padding: 0.2rem; font-size: 0.6875rem; line-height: 1.5; }
 .tiles :is(img, i) { display: block; width: 100%; aspect-ratio: 2; border-radius: 0.3rem; background: #8883; object-fit: cover; }

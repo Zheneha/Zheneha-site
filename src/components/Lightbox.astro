@@ -1,0 +1,40 @@
+---
+// 画像の拡大表示。data-zoom を付けた画像へのリンクを押すと開く。×・枠の外・Escで閉じる。
+// JavaScriptがないときは、リンク先の画像がそのまま開く
+---
+
+<dialog class="lightbox" aria-label="拡大画像">
+  <button class="lightbox-close" type="button" aria-label="閉じる"></button>
+  <figure>
+    <img alt="" />
+    <figcaption></figcaption>
+  </figure>
+</dialog>
+
+<script>
+  const box = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const image = box.querySelector('img')!;
+  const caption = box.querySelector('figcaption')!;
+  document.querySelectorAll<HTMLAnchorElement>('a[data-zoom]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      // 新しいタブで開く操作は、そのまま通す
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      // 前の画像が一瞬残らないよう、先に外す
+      image.removeAttribute('src');
+      image.width = Number(link.dataset.width);
+      image.height = Number(link.dataset.height);
+      image.src = link.href;
+      image.alt = link.querySelector('img')!.alt;
+      caption.textContent = image.alt;
+      box.showModal();
+    });
+  });
+  box.querySelector('button')!.addEventListener('click', () => box.close());
+  // 枠の外（背景）を押したとき
+  box.addEventListener('click', ({ target, clientX, clientY }) => {
+    if (target !== box) return;
+    const { left, right, top, bottom } = box.getBoundingClientRect();
+    if (clientX < left || clientX > right || clientY < top || clientY > bottom) box.close();
+  });
+</script>
