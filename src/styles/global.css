@@ -629,12 +629,14 @@ main {
   display: none;
 }
 
+/* 閉じているときは下、開いているときは上に向ける */
 .character-gallery summary::after {
+  rotate: 90deg;
   transition: rotate 0.2s;
 }
 
 .character-gallery[open] summary::after {
-  rotate: 90deg;
+  rotate: -90deg;
 }
 
 .character-gallery h2 {
