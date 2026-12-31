@@ -1,5 +1,5 @@
 ---
-// キャラクターの個別ページへのリンク。Homeのフッターでは小さな画像だけ、Characterでは名前付きの大きなボタンで出す
+// キャラクターの個別ページへのリンク。Homeのフッターでは「載せる」にしたキャラの小さな画像だけ、Characterでは名前付きの大きなボタンで出す
 import Photo from './Photo.astro';
 import { getCharacters } from '../lib/content';
 
@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { large = false } = Astro.props;
-const characters = await getCharacters(Astro.locals);
+const characters = (await getCharacters(Astro.locals)).filter(({ data }) => large || data.home !== false);
 const size = large ? 384 : 144;
 ---
 

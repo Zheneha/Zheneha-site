@@ -771,6 +771,7 @@ function build(kind, data, body) {
     add('gallery', galleryField('ギャラリー', data.gallery));
     add('r18', checkField('R18（ページを開くときに年齢を確認する）', data.r18));
     icon = add('icon', imageField('アイコン', data.icon, { changed: () => image.draw() }));
+    add('home', checkField('Homeにアイコンを載せる', data.home !== false));
     add('color', colorField('色', data.color));
     const order = add('order', textField('並び順', data.order, { type: 'number', required: true }));
     values.order = () => (order.value() === '' ? undefined : Number(order.value()));

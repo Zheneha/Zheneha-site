@@ -82,6 +82,8 @@ const picks = {
     gallery: list(data.gallery).map(({ image, caption }) => ({ image, caption: text(caption) })),
     // オフのときは項目ごと省き、項目を足す前に公開したキャラと同じ内容にする
     r18: data.r18 === true || undefined,
+    // Homeにアイコンを載せるか。省いてあれば載せる
+    home: data.home === false ? false : undefined,
   }),
   about: (data) => ({
     tagline: text(data.tagline),

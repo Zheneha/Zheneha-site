@@ -13,7 +13,7 @@
 
 ## 構成
 
-- `src/lib/entry.mjs` — 各項目の定義と確認（ブログ: title, date, tags, cover, thumbnail, r18／作品: title, date, category（必須）, description, tags, cover, r18／キャラクター: name, order, icon, color, image, description, profile, gallery, r18／About: tagline, tools, links）
+- `src/lib/entry.mjs` — 各項目の定義と確認（ブログ: title, date, tags, cover, thumbnail, r18／作品: title, date, category（必須）, description, tags, cover, r18／キャラクター: name, order, icon, color, image, description, profile, gallery, r18, home／About: tagline, tools, links）
 - `src/lib/db.ts` — D1の表と、公開する形への変換
 - `src/middleware.ts` — 画像の配信、プレビュー、作ったHTMLの使い回し（公開・取り下げのあと、次の表示で作り直す）
 - `src/lib/auth.ts` — パスキーのログイン
