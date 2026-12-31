@@ -552,7 +552,9 @@ main {
 }
 
 /* 上側とギャラリーの間の文章。Markdownの本文が入る */
+/* 下のギャラリーと右端が揃うよう、本文の幅の上限を外して全幅にする */
 .character-text.prose {
+  max-width: none;
   margin-top: 2.5rem;
 }
 
